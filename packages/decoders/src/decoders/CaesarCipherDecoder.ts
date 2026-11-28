@@ -17,6 +17,8 @@ const IMPROVEMENT_FACTOR = 1.3;
 const MAX_CHI = 3.5;
 // Real English keeps j/q/x/z under ~2% of letters
 const MAX_RARE_RATIO = 0.05;
+// Share of words that must have a legal onset; tolerates acronyms and names
+const MIN_ONSET_PASS_RATIO = 0.8;
 // Onsets English actually uses beyond a single consonant. Rotated letter soup
 // passes every frequency gate above (the Atbash example in issue #20 scores
 // englishLikeness 1.0) because common letters in non-words still outnumber
@@ -153,17 +155,20 @@ export class CaesarCipherDecoder extends Decoder {
         return best;
     }
 
-    // Every word of the decoded text must start with a vowel, a single
-    // consonant, or an onset English actually uses (LEGAL_ONSETS).
+    // Most words of the decoded text must start with a vowel, a single
+    // consonant, or an onset English actually uses (LEGAL_ONSETS). y counts as
+    // a vowel after the first letter ("my", "why", "sky"), and a minority of
+    // misses is allowed so one acronym or name ("ctf") does not sink a decode.
     private wordsHaveEnglishOnsets(text: string): boolean {
         const words = text.toLowerCase().match(/[a-z]+/g) || [];
         if (words.length === 0) return false;
 
-        return words.every((word) => {
-            const onset = (word.match(/^[^aeiou]+/) ?? [''])[0];
+        const passing = words.filter((word) => {
+            const onset = (word.match(/^[^aeiou][^aeiouy]*/) ?? [''])[0];
             if (onset.length <= 1) return true;
             return LEGAL_ONSETS.has(onset);
-        });
+        }).length;
+        return passing / words.length >= MIN_ONSET_PASS_RATIO;
     }
 
     private shift(input: string, shift: number): string {

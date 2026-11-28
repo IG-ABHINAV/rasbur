@@ -314,6 +314,17 @@ describe('CaesarCipherDecoder', () => {
         expect(d.confidence('Svool Dliow, gsrh rh z gvhg')).toBe(0);
         expect(d.decode('Svool Dliow, gsrh rh z gvhg')).toBeNull();
     });
+
+    it.each([
+        'my password is hidden in the garden',
+        'why did they try to fly over the sky',
+        'the flag for this ctf is hidden here',
+    ])('still decodes real English shifted by 3: %s', (plain) => {
+        const encoded = plain.replace(/[a-z]/g, (c) =>
+            String.fromCharCode(((c.charCodeAt(0) - 97 + 3) % 26) + 97)
+        );
+        expect(d.decode(encoded)).toBe(`[Shift: 23] ${plain}`);
+    });
 });
 
 describe('HexDecoder 0x handling', () => {
