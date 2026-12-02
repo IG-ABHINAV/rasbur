@@ -18,7 +18,7 @@ const MAX_CHI = 3.5;
 // Real English keeps j/q/x/z under ~2% of letters
 const MAX_RARE_RATIO = 0.05;
 // Share of words that must have a legal onset; tolerates acronyms and names
-const MIN_ONSET_PASS_RATIO = 0.7;
+const MIN_ONSET_PASS_RATIO = 0.8;
 // Onsets English actually uses beyond a single consonant. Rotated letter soup
 // passes every frequency gate above (the Atbash example in issue #20 scores
 // englishLikeness 1.0) because common letters in non-words still outnumber
@@ -167,13 +167,13 @@ export class CaesarCipherDecoder extends Decoder {
             // Treat y as a vowel after the first letter
             let onset = '';
             for (let i = 0; i < word.length; i++) {
-                const char = word[i];
+                const char = word[i] ?? '';
                 const isVowel = 'aeiou'.includes(char);
                 const isY = char === 'y';
-                
+
                 if (isVowel) break;
                 if (isY && i > 0) break; // y is a vowel if not first
-                
+
                 onset += char;
             }
             if (onset.length <= 1) return true;
