@@ -164,7 +164,8 @@ export class CaesarCipherDecoder extends Decoder {
         if (words.length === 0) return false;
 
         const passing = words.filter((word) => {
-            const onset = (word.match(/^[^aeiou][^aeiouy]*/) ?? [''])[0];
+            // Treat y as a vowel after the first letter
+            const onset = (word.match(/^[^aeiouy][^aeiou]*/) ?? [''])[0];
             if (onset.length <= 1) return true;
             return LEGAL_ONSETS.has(onset);
         }).length;
